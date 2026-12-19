@@ -16,7 +16,7 @@ def test_github_models(token)
   puts "=" * 60
 
   endpoint = 'https://models.github.ai/inference/v1/chat/completions'
-  
+
   uri = URI(endpoint)
   http = Net::HTTP.new(uri.host, uri.port)
   http.use_ssl = true
@@ -52,12 +52,12 @@ def test_github_models(token)
 
   begin
     response = http.request(request)
-    
+
     case response.code.to_i
     when 200
       data = JSON.parse(response.body)
       message = data.dig('choices', 0, 'message', 'content')
-      
+
       puts "✅ SUCCESS! GitHub Models is working!"
       puts "=" * 60
       puts "Response from AI:"
@@ -76,7 +76,7 @@ def test_github_models(token)
       puts "   3. Enter the configuration above"
       puts "   4. Save and start using AI features!"
       puts
-      
+
       return true
     when 401
       puts "❌ AUTHENTICATION FAILED"
@@ -89,7 +89,7 @@ def test_github_models(token)
       puts "  • Token hasn't expired"
       puts
       puts "Get a new token at: https://github.com/settings/tokens"
-      
+
       return false
     when 403
       puts "❌ ACCESS DENIED"
@@ -99,20 +99,20 @@ def test_github_models(token)
       puts "Please ensure:"
       puts "  • You have access to GitHub Models preview"
       puts "  • Your token has the required scopes"
-      
+
       return false
     when 429
       puts "⚠️  RATE LIMIT EXCEEDED"
       puts "=" * 60
       puts "Too many requests. Please wait a moment and try again."
-      
+
       return false
     else
       puts "❌ ERROR: HTTP #{response.code}"
       puts "=" * 60
       puts "Response body:"
       puts response.body
-      
+
       return false
     end
   rescue StandardError => e
@@ -124,7 +124,7 @@ def test_github_models(token)
     puts "  • Your internet connection"
     puts "  • GitHub Models service status"
     puts "  • Firewall or proxy settings"
-    
+
     return false
   end
 end

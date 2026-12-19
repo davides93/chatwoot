@@ -249,3 +249,5 @@ Benefit: Better organization, easier routing
 GitHub Models integration with Chatwoot provides a powerful, flexible way to add AI capabilities to your customer support workflow. The OpenAI-compatible API ensures broad compatibility and easy configuration.
 
 Happy automating! 🚀
+
+Custom HTTPS endpoints require administrator approval in the comma-separated OPENAI_COMPATIBLE_ENDPOINTS environment variable. GitHub Models at https://models.github.ai/inference is enabled by default.
