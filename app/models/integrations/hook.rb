@@ -37,6 +37,7 @@ class Integrations::Hook < ApplicationRecord
   validate :validate_settings_json_schema
   validate :ensure_feature_enabled
   validate :ensure_exclusive_bot_provider, if: -> { dialogflow? && enabled? }
+  validate :validate_compatible_endpoint, if: -> { app_id == 'openai_compatible' }
   validate :validate_openai_api_key, if: :validate_openai_api_key?
   validate :validate_cloudflare_realtimekit_credentials, if: :validate_cloudflare_realtimekit_credentials?
   validate :validate_google_translate_credentials, if: -> { google_translate? && will_save_change_to_settings? }
@@ -168,6 +169,15 @@ class Integrations::Hook < ApplicationRecord
 
   # TODO: When adding credential validation for other integrations (dialogflow, dyte, etc.),
   # extract this into an app-level config flag in apps.yml instead of hardcoding app_id checks.
+  def validate_compatible_endpoint
+    endpoint = settings['endpoint_url'].to_s.chomp('/')
+    allowed = ENV.fetch('OPENAI_COMPATIBLE_ENDPOINTS', '').split(',').map { |url| url.strip.chomp('/') }
+    return if endpoint == 'https://models.github.ai/inference'
+    return if endpoint.start_with?('https://') && allowed.include?(endpoint)
+
+    errors.add(:settings, 'endpoint must be approved by the administrator')
+  end
+
   def validate_openai_api_key?
     openai? && enabled? && (new_record? || openai_api_key_changed? || will_save_change_to_status?)
   end
