@@ -105,3 +105,12 @@
 - Start the PR description with a short, user-facing explanation of the change. Add a `Closes` section with the Linear ticket and any relevant GitHub issues.
 - Follow applicable repository-template sections. For features, include product/UX `How to test` steps; for bug fixes, include `How to reproduce` when useful. Add `What changed` only when it helps review.
 - Do not add a `How this was tested` section listing specs/commands; report automated validation in the task handoff instead.
+## Local Preview Stack (Docker)
+
+- `docker-compose.preview.yaml` (prod-like, no hot-reload) and `docker-compose.preview.dev.yaml` (hot-reload) run a fully local stack (own postgres/redis/mailhog — never prod resources). Setup: `make preview_setup` / `make preview_dev_setup`, then `make preview` / `make preview_dev`. Env template: `.env.preview.example` → copy to `.env.preview` (gitignored) and set PREVIEW_ADMIN_PASSWORD and SECRET_KEY_BASE.
+- `bundle exec rails preview:seed_admin` (`lib/tasks/preview_enhancements.rake`) creates a default SuperAdmin. Needed because `db/seeds.rb`'s demo account/user only seeds `unless Rails.env.production?` — a `RAILS_ENV=production` stack otherwise has no login at all.
+- `config/installation_config.yml` settings (e.g. `ENABLE_ACCOUNT_SIGNUP`) are DB-backed (`InstallationConfig` via `GlobalConfig`/`ConfigLoader`) — setting the same-named ENV var has **no effect** at runtime. Change via Super Admin UI or seed the DB directly.
+- In any `docker-compose*.yaml`, a bare `$VAR` inside a service's `command:` is interpolated by Compose itself at parse time from the top-level `.env` file — NOT from that service's own `env_file:`. Escape as `$$VAR` to defer expansion to the container's runtime shell (see `redis`'s `--requirepass`).
+- `docker/dockerfiles/rails.Dockerfile` and `vite.Dockerfile` hardcode `FROM chatwoot:development` (not parameterized via ARG). Any compose file using them must keep that exact tag on the `base` service and build `base` first — a YAML anchor (`<<: *base`) does NOT create a real Compose build-order dependency.
+- Hot-reload stacks with bind-mounted source on Docker Desktop for Mac: the first request after boot can take ~60s (Rails dev-mode Zeitwerk reload stats the whole bind-mounted tree), which can exhaust the small `RAILS_MAX_THREADS`-sized DB pool under concurrent requests. Not a bug — let it finish booting before assuming it's broken.
+
